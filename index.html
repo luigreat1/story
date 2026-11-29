@@ -266,6 +266,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* ---------- телефон ---------- */
+#app{height:100vh;height:100dvh}
+#retrBtn{white-space:nowrap}
+#app[data-view=console] #retrBtn{display:none}
+@media (max-width:899px){
+  .console{padding-top:68px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  .console-in{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .side{display:contents}
+  .c-title{order:0}
+  .c-title h1{font-size:20px}
+  .c-title p{display:none}
+  .side>div:first-child{order:1}
+  .stage{order:2;min-height:0;padding:12px;gap:8px}
+  .ctl{order:3}
+  #backBtn{order:4}
+  .env-area{flex:none;height:250px;min-height:0}
+  /* все 5 ретрансляторов видны сразу */
+  .retr{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .rbtn{grid-column:span 2;flex-direction:column;justify-content:flex-start;gap:6px;padding:8px 4px;text-align:center;border-radius:14px}
+  .rbtn:nth-child(n+4){grid-column:span 3}
+  .rbtn .th{width:44px;height:44px}
+  .rbtn .tx{flex:none;width:100%}
+  .rbtn .tx b{font-size:12px;overflow-wrap:anywhere}
+  .rbtn .tx span,.rbtn .bd{display:none}
+  .speech p{min-height:0}
+}
+@media (max-width:420px){
+  .logo{display:none}
+  .top .ghost{padding:6px 10px;font-size:11.5px}
+}
 </style>
 
 <div id="app">
@@ -278,6 +308,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <div class="top-r">
       <div class="pill" id="pill" data-k="info"><i></i><span id="pillText">Дружелюбный на 100% · высокоадаптируемый организм · может принимать разные формы</span></div>
+      <button class="ghost" id="retrBtn" type="button">Ретрансляторы</button>
       <button class="ghost" id="skipBtn" type="button">Пропустить</button>
     </div>
   </header>
@@ -327,7 +358,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <span class="eyebrow">Терминал связи · голографический излучатель</span>
           <h1>Выберите среду, и Луи подстроится</h1>
         </div>
-        <p>Размер Луи не задан. Его задаёт окно, в котором мы его показываем: чем теснее среда, тем плоснее и короче рассказ. Масштаб непостоянный: он меняется вместе со средой.</p>
+        <p>Размер Луи не задан. Масштаб непостоянный: он меняется вместе со средой.</p>
       </div>
 
       <div class="stage" id="stage" data-form="scientist">
@@ -517,7 +548,7 @@ function flight(c) {
     S.vis = 1; S.flying = true;
     const step = now => {
       if (!c.alive()) { S.flying = false; return res(); }
-      const u = (fast || reduce) ? 1 : Math.min(1, (now - t0) / (fast ? 1 : d));
+      const u = (fast || reduce) ? 1 : Math.max(0, Math.min(1, (now - t0) / (fast ? 1 : d)));
       const e = 1 - Math.pow(1 - u, 3);
       S.x = bez(p0.x, p1.x, p2.x, e); S.y = bez(p0.y, p1.y, p2.y, e);
       const dx = 2 * (1 - e) * (p1.x - p0.x) + 2 * e * (p2.x - p1.x);
@@ -613,17 +644,17 @@ async function play() {
 
 /* ================= пульт ретрансляторов ================= */
 const FORMS = {
-  scientist: { name: 'Орбита 3D', sub: 'Луи-Учёный · игры, симуляторы', badge: '3D', color: '#9b4dff', ch: 'КАНАЛ #01 · ОРБИТА 3D', env: 'просторная · 3D', dims: '∞ — мир без границ', tone: 'Научный сторителлинг', stress: '12%', vol: '100% 3D', cmp: 'Низкое', emo: 'Аналитика',
-    sp: { minerals: '«Инициирую спектральный анализ кристалла. Определяем твёрдость, прозрачность и спайность структуры без разрушения образца».', ecology: '«По данным орбитальных датчиков, восстановление лесных массивов повысило уровень кислорода на 4,2%. Продолжаю мониторинг».' } },
-  schematic: { name: 'Вектор 2D', sub: 'Луи-Схема · учебники, инфографика', badge: '2D', color: '#00f0ff', ch: 'КАНАЛ #02 · ВЕКТОР 2D', env: 'тесная · 2D', dims: 'ширина среды: 320 px', tone: 'Тезисная инфографика', stress: '18%', vol: '0% плоский', cmp: 'Максимальное', emo: 'Лаконизм',
-    sp: { minerals: '«СВОЙСТВА МИНЕРАЛА: 1) Цвет. 2) Прозрачность. 3) Твёрдость. Вывод: разрушать образец не требуется».', ecology: '«АЛГОРИТМ СПАСЕНИЯ: сортировка отходов → экономия энергии → посадка деревьев. Эффективность: +85%».' } },
-  explorer: { name: 'Комикс Стори', sub: 'Луи-Исследователь · квесты, анимация', badge: 'STORY', color: '#e879f9', ch: 'КАНАЛ #03 · КОМИКС СТОРИ', env: 'игровая · сюжет', dims: 'кадр комикса', tone: 'Дружеский квест', stress: '5%', vol: '2.5D комикс', cmp: 'Среднее', emo: 'Азарт и дружба',
-    sp: { minerals: '«Ух ты, смотри, как этот изумруд светится под лупой! Давай проверим его твёрдость вместе, только чур не разбивать!»', ecology: '«Ого! Ребята на Земле очистили целую реку и посадили парк! Жми дальше, посмотрим, что спасём на следующем уровне!»' } },
-  confused: { name: 'Зелёный код', sub: 'Луи-В-Замешательстве · сложная задача', badge: 'SOS', color: '#22e559', ch: 'КАНАЛ #04 · ЗЕЛЁНЫЙ КОД', env: 'критическая нагрузка', dims: 'перегрузка Транслятора', tone: 'Сигнал помощи', stress: '98%', vol: 'Любой', cmp: 'Пауза', emo: 'Вопрос',
+  scientist: { name: 'Орбита 3D', sub: 'Луи-Учёный · исследования, симуляторы', badge: '3D', color: '#9b4dff', ch: 'КАНАЛ #01 · ОРБИТА 3D', env: 'просторная · 3D', dims: '∞ — мир без границ', tone: 'Научный сторителлинг', stress: '12%', vol: '100% 3D', cmp: 'Низкое', emo: 'Аналитика',
+  },
+  schematic: { name: 'Вектор 2D', sub: 'Луи-Схема · в рабочих листах, инфографика', badge: '2D', color: '#00f0ff', ch: 'КАНАЛ #02 · ВЕКТОР 2D', env: 'тесная · 2D', dims: 'ширина среды: 320 px', tone: 'Тезисная инфографика', stress: '18%', vol: '0% плоский', cmp: 'Максимальное', emo: 'Лаконизм',
+   },
+  explorer: { name: 'Комикс стори', sub: 'Луи-Исследователь · квесты, анимация', badge: 'STORY', color: '#e879f9', ch: 'КАНАЛ #03 · КОМИКС СТОРИ', env: 'игровая · сюжет', dims: 'кадр комикса', tone: 'Дружеский квест', stress: '5%', vol: '2.5D комикс', cmp: 'Среднее', emo: 'Азарт и дружба',
+  },
+  confused: { name: 'Зелёный код', sub: 'Луи в замешательстве · сложная задача', badge: 'SOS', color: '#22e559', ch: 'КАНАЛ #04 · ЗЕЛЁНЫЙ КОД', env: 'критическая нагрузка', dims: 'перегрузка Транслятора', tone: 'Сигнал помощи', stress: '98%', vol: 'Любой', cmp: 'Пауза', emo: 'Вопрос',
     sp: { minerals: '«Ой-ой! Мои стебельки запутались в кристаллической решётке! Тут слишком сложная формула, мне срочно нужна твоя подсказка!»', ecology: '«Внимание, здесь сложно! Уровень углекислого газа и расчёты экосистемы перегрузили мой Транслятор. Помоги разобраться!»' } }
 };
-FORMS.earth = { name: 'Земная среда', sub: 'Луи в одежде · живёт среди людей', badge: 'EARTH', color: '#fbbf24', ch: 'КАНАЛ #05 · ЗЕМНАЯ СРЕДА', env: 'земная · в одежде', dims: 'масштаб: как у человека', tone: 'Земной гид', stress: '8%', vol: 'Реальный мир', cmp: 'Среднее', emo: 'Тепло и уют',
-  sp: { minerals: '«Привет! На Земле прохладно, поэтому я оделся, как местные. Хочешь, покажу, как люди сортируют отходы во дворе?»', ecology: '«Привет! На Земле прохладно, поэтому я оделся, как местные. Хочешь, покажу, как люди сортируют отходы во дворе?»' } };
+FORMS.earth = { name: 'Земная среда', sub: 'Луи в одежде · исследует земные пространства', badge: 'EARTH', color: '#fbbf24', ch: 'КАНАЛ #05 · ЗЕМНАЯ СРЕДА', env: 'земная · в одежде', dims: 'масштаб: как у человека', tone: 'Земной гид', stress: '8%', vol: 'Реальный мир', cmp: 'Среднее', emo: 'Тепло и уют',
+ };
 const ORDER = ['scientist', 'schematic', 'explorer', 'earth', 'confused'];
 let cur = 'scientist', topic = 'minerals', stressOn = false, consoleBuilt = false;
 const stage = $('#stage'), lw = $('#lw');
@@ -633,7 +664,7 @@ function buildRetr() {
   for (const k of ORDER) {
     const f = FORMS[k], b = document.createElement('button');
     b.type = 'button'; b.className = 'rbtn'; b.dataset.k = k; b.style.setProperty('--c', f.color);
-    b.innerHTML = `<span class="th">${louis(k)}</span><span class="tx"><b>Ретранслятор «${f.name}»</b><span>${f.sub}</span></span><span class="bd">${f.badge}</span>`;
+    b.innerHTML = `<span class="th">${louis(k)}</span><span class="tx"><b>${f.name}</b><span>${f.sub}</span></span><span class="bd">${f.badge}</span>`;
     b.addEventListener('click', () => { if (k !== 'confused') stressOn = false; cur = k; updateConsole(); });
     $('#retr').appendChild(b);
   }
@@ -680,6 +711,7 @@ function backToScan() {
 }
 
 $('#toConsole').addEventListener('click', openConsole);
+$('#retrBtn').addEventListener('click', openConsole);
 $('#backBtn').addEventListener('click', backToScan);
 $('#replay').addEventListener('click', () => { fast = false; play(); });
 $('#skipBtn').addEventListener('click', () => { fast = true; });
